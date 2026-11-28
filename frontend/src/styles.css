@@ -25,6 +25,12 @@ body {
   color: var(--bs-primary);
 }
 
+/* The login form stays narrow on wide screens */
+.login-card {
+  max-width: 24rem;
+  margin: 0 auto;
+}
+
 /* Main layout: filters on the left, chart and table on the right; one column on small screens */
 .dashboard {
   display: grid;
