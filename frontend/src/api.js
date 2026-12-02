@@ -103,6 +103,9 @@ export const MEASUREMENT_LIMIT = 10000
 
 
 export const getSeries = () => request('GET', '/api/series')
+export const createSeries = (series) => request('POST', '/api/series', series)
+export const updateSeries = (id, series) => request('PUT', `/api/series/${id}`, series)
+export const deleteSeries = (id) => request('DELETE', `/api/series/${id}`)
 
 /** Gets the measurements of the given series in a time range (from and to are Date objects or null), newest first. */
 export function getMeasurements(seriesIds, from, to) {

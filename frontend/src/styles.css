@@ -31,6 +31,46 @@ body {
   margin: 0 auto;
 }
 
+/* Tabs of the admin panel, joined to the top of the card below */
+.admin-tabs {
+  border-bottom: 0;
+  margin-bottom: 1rem;
+}
+
+.admin-tabs .nav-link.active {
+  border-color: transparent;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.08);
+}
+
+/* Cards of an admin section, one below the other */
+.admin-section {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* Fields of the series form */
+.series-form-fields {
+  display: grid;
+  column-gap: 1rem;
+}
+
+@media (min-width: 576px) {
+  .series-form-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Small square in the color of a series */
+.color-swatch {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.5rem;
+  vertical-align: -0.15em;
+  border: 1px solid rgb(0 0 0 / 0.15);
+  border-radius: 0.2rem;
+}
+
 /* Main layout: filters on the left, chart and table on the right; one column on small screens */
 .dashboard {
   display: grid;

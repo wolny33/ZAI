@@ -1,6 +1,17 @@
 // Point shapes that tell the series apart not only by color. The names are Chart.js point styles,
 // stored in the icon field of a series.
 export const SHAPES = ['circle', 'triangle', 'rect', 'rectRot', 'star', 'crossRot']
+// Names of the shapes shown in the series form
+export const SHAPE_NAMES = {
+  circle: 'Circle',
+  triangle: 'Triangle',
+  rect: 'Square',
+  rectRot: 'Diamond',
+  star: 'Star',
+  crossRot: 'Cross',
+}
+// Colors offered for a new series, the first one that no series uses yet
+export const COLORS = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf']
 
 /**
  * Gives every series a shape: its icon if it is a known shape, otherwise the next shape no other

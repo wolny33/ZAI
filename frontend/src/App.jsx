@@ -4,6 +4,7 @@ import AdminPanel from './AdminPanel.jsx'
 import { isLoggedIn, logout, onSessionExpired } from './api.js'
 import Dashboard from './Dashboard.jsx'
 import Login from './Login.jsx'
+import SeriesAdmin from './SeriesAdmin.jsx'
 
 /** The frame of the application: the top bar and the view that matches the address. */
 function App() {
@@ -58,7 +59,11 @@ function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/login"
             element={loggedIn ? <Navigate to="/admin" replace /> : <Login notice={notice} onLogin={handleLogin} />} />
-          <Route path="/admin" element={loggedIn ? <AdminPanel /> : <Navigate to="/login" replace />} />
+          <Route path="/admin" element={loggedIn ? <AdminPanel /> : <Navigate to="/login" replace />}>
+            {/* /admin opens the first section */}
+            <Route index element={<Navigate to="series" replace />} />
+            <Route path="series" element={<SeriesAdmin />} />
+          </Route>
           {/* Any other address goes to the dashboard */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
