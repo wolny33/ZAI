@@ -107,6 +107,10 @@ export const createSeries = (series) => request('POST', '/api/series', series)
 export const updateSeries = (id, series) => request('PUT', `/api/series/${id}`, series)
 export const deleteSeries = (id) => request('DELETE', `/api/series/${id}`)
 
+export const getSensors = () => request('GET', '/api/sensors')
+export const createSensor = (sensor) => request('POST', '/api/sensors', sensor)
+export const deleteSensor = (id) => request('DELETE', `/api/sensors/${id}`)
+
 /** Gets the measurements of the given series in a time range (from and to are Date objects or null), newest first. */
 export function getMeasurements(seriesIds, from, to) {
   const query = new URLSearchParams({ series: seriesIds.join(','), sort: '-timestamp', limit: MEASUREMENT_LIMIT })

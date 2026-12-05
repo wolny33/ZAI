@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { deleteSeries, getSeries } from './api.js'
+import ConfirmRow from './ConfirmRow.jsx'
 import SeriesForm from './SeriesForm.jsx'
 import SeriesMarker from './SeriesMarker.jsx'
 import { assignShapes, seriesLabel } from './seriesStyle.js'
@@ -124,23 +125,9 @@ function SeriesAdmin() {
                 </thead>
                 <tbody>
                   {series.map((item) => (deletingId === item.id ? (
-                    // The whole row asks to confirm, so the question has room also on narrow screens
-                    <tr key={item.id} className="table-danger">
-                      <td colSpan={4}>
-                        <div className="d-flex flex-wrap align-items-center gap-2">
-                          <span className="me-auto">Delete "{item.name}" with all its measurements and sensors?</span>
-                          <button type="button" className="btn btn-danger btn-sm" disabled={deleteSending}
-                            onClick={() => remove(item)}>
-                            Delete
-                          </button>
-                          {/* Focus starts on Cancel */}
-                          <button type="button" className="btn btn-outline-secondary btn-sm" autoFocus
-                            onClick={() => setDeletingId(null)}>
-                            Cancel
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
+                    <ConfirmRow key={item.id} colSpan={4}
+                      question={`Delete "${item.name}" with all its measurements and sensors?`} action="Delete"
+                      sending={deleteSending} onConfirm={() => remove(item)} onCancel={() => setDeletingId(null)} />
                   ) : (
                     <tr key={item.id}>
                       <td>

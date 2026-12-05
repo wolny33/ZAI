@@ -6,6 +6,7 @@ function AdminPanel() {
     <>
       <nav className="nav nav-tabs admin-tabs" aria-label="Admin sections">
         <NavLink to="series" className="nav-link">Series</NavLink>
+        <NavLink to="sensors" className="nav-link">Sensors</NavLink>
       </nav>
       <Outlet />
     </>
