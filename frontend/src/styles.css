@@ -18,6 +18,15 @@ body {
   letter-spacing: -0.01em;
 }
 
+/* The logo and the name as one link, in the color of the text */
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
 /* Small logo next to the application name */
 .app-logo {
   width: 2rem;

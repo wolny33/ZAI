@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, NavLink, Route, Routes, useNavigate } from 'react-router'
+import { Link, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router'
 import AdminPanel from './AdminPanel.jsx'
 import { isLoggedIn, logout, onSessionExpired } from './api.js'
 import Dashboard from './Dashboard.jsx'
@@ -38,12 +38,17 @@ function App() {
     <>
       <header className="app-header">
         <div className="container d-flex flex-wrap align-items-center gap-2 py-3">
-          <svg className="app-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3 3v18h18" />
-            <path d="M7 15l4-5 3 3 5-7" />
-          </svg>
-          <h1 className="app-title">Measurement series</h1>
+          {/* The logo and the name lead to the dashboard. */}
+          <h1 className="app-title">
+            <Link to="/" className="app-brand">
+              <svg className="app-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 3v18h18" />
+                <path d="M7 15l4-5 3 3 5-7" />
+              </svg>
+              Measurement series
+            </Link>
+          </h1>
 
           <nav className="nav nav-pills ms-auto" aria-label="Main">
             <NavLink to="/" end className="nav-link">Dashboard</NavLink>
