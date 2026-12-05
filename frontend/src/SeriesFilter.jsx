@@ -25,7 +25,7 @@ function SeriesFilter({ series, shapes, selectedIds, onSelectedIdsChange, range,
   }
 
   return (
-    <section className="card border-0 shadow-sm rounded-4" aria-labelledby="filters-title">
+    <section className="card border-0 shadow-sm rounded-4 d-print-none" aria-labelledby="filters-title">
       <div className="card-body p-4">
         <h2 id="filters-title" className="h5 mb-3">Filters</h2>
 

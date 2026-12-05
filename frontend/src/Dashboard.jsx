@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { getMeasurements, getSeries, MEASUREMENT_LIMIT } from './api.js'
 import MeasurementChart from './MeasurementChart.jsx'
 import MeasurementTable from './MeasurementTable.jsx'
@@ -6,6 +6,9 @@ import SeriesFilter from './SeriesFilter.jsx'
 import { assignShapes } from './seriesStyle.js'
 import { tableRows } from './tableRows.js'
 import { rangeDates } from './timeRange.js'
+
+// More series do not fit well side by side in the printed table
+const PRINT_SERIES_LIMIT = 8
 
 function Dashboard() {
   const [series, setSeries] = useState([])
@@ -17,6 +20,9 @@ function Dashboard() {
   const [result, setResult] = useState(null)
   // The table row selected with a click, whose points the chart highlights
   const [selectedKey, setSelectedKey] = useState(null)
+  // The choice of series for which printing showed the warning, so that it goes away with another choice
+  const [printWarnedFor, setPrintWarnedFor] = useState(null)
+  const printWarningRef = useRef(null)
 
   useEffect(() => {
     let ignore = false
@@ -85,6 +91,36 @@ function Dashboard() {
     [selectedRow],
   )
 
+  const tooManyToPrint = shownSeries.length > PRINT_SERIES_LIMIT
+  const printWarning = `${shownSeries.length} series are selected, but at most ${PRINT_SERIES_LIMIT} fit well in the printed table. Select fewer series, or print anyway.`
+  const print = () => {
+    if (tooManyToPrint) {
+      setPrintWarnedFor(selectedIds)
+    } else {
+      window.print()
+    }
+  }
+
+  // Ctrl+P gets the same warning as the Print button; printing from the browser's menu cannot be stopped
+  useEffect(() => {
+    if (!tooManyToPrint) {
+      return
+    }
+    const onKeyDown = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'p') {
+        event.preventDefault()
+        setPrintWarnedFor(selectedIds)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [tooManyToPrint, selectedIds])
+
+  // The warning may be out of sight, e.g. after Ctrl+P while reading the table
+  useEffect(() => {
+    printWarningRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [printWarnedFor])
+
   // A second click on the selected row clears the selection
   const selectRow = (key) => setSelectedKey(key === selectedKey ? null : key)
   // A click on a point of the chart selects the row with that measurement
@@ -105,10 +141,25 @@ function Dashboard() {
           <div className="dashboard-main">
             <section className="card border-0 shadow-sm rounded-4" aria-labelledby="chart-title">
               <div className="card-body p-4">
-                <div className="d-flex align-items-center justify-content-between mb-3">
-                  <h2 id="chart-title" className="h5 mb-0">Chart</h2>
-                  {loading && <span role="status" className="small text-body-secondary">Loading…</span>}
+                <div className="d-flex align-items-center gap-3 mb-3">
+                  <h2 id="chart-title" className="h5 mb-0 me-auto">Chart</h2>
+                  {loading && <span role="status" className="small text-body-secondary d-print-none">Loading…</span>}
+                  {showChart && (
+                    <button type="button" className="btn btn-outline-secondary btn-sm d-print-none"
+                      onClick={print}>
+                      Print
+                    </button>
+                  )}
                 </div>
+                {printWarnedFor === selectedIds && tooManyToPrint && (
+                  <div ref={printWarningRef} className="alert alert-warning d-flex flex-wrap align-items-center gap-2 d-print-none"
+                    role="alert">
+                    <span className="me-auto">{printWarning}</span>
+                    <button type="button" className="btn btn-outline-dark btn-sm" onClick={() => window.print()}>
+                      Print anyway
+                    </button>
+                  </div>
+                )}
                 {rangeError && <div className="alert alert-warning mb-0" role="alert">{rangeError}</div>}
                 {!rangeError && selectedIds.length === 0 && <p className="mb-0">Select at least one series.</p>}
                 {current && result.error && <div className="alert alert-danger mb-0" role="alert">{result.error}</div>}

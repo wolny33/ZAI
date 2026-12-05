@@ -70,6 +70,10 @@ function chartData(series, shapes, measurements, allUnits) {
   return { datasets, scales }
 }
 
+// Size of the printed chart; it fits the printable width of A4 and Letter pages
+const PRINT_WIDTH = 640
+const PRINT_HEIGHT = 340
+
 /** Finds the points of the given measurements, as the dataset and point indexes that Chart.js uses. */
 function findPoints(chart, ids) {
   const points = []
@@ -156,6 +160,27 @@ function MeasurementChart({ series, shapes, units, measurements, highlightedIds,
     })
     chartRef.current = chart
     return () => chart.destroy()
+  }, [])
+
+  // A printed page is narrower than the screen and the chart does not follow it by itself,
+  // so while printing it is drawn at a size that fits the page, at double resolution so it is not blurry on paper
+  useEffect(() => {
+    const chart = chartRef.current
+    const beforePrint = () => {
+      chart.options.devicePixelRatio = 2
+      chart.resize(PRINT_WIDTH, PRINT_HEIGHT)
+    }
+    const afterPrint = () => {
+      chart.options.devicePixelRatio = undefined
+      // The page may still have the print layout at this moment, so the size is taken a frame later
+      requestAnimationFrame(() => chart.resize())
+    }
+    window.addEventListener('beforeprint', beforePrint)
+    window.addEventListener('afterprint', afterPrint)
+    return () => {
+      window.removeEventListener('beforeprint', beforePrint)
+      window.removeEventListener('afterprint', afterPrint)
+    }
   }, [])
 
   // Puts new data into the existing chart

@@ -209,3 +209,92 @@ body {
 html {
   scrollbar-gutter: stable;
 }
+
+/* Printing: a white page without shadows, with the table in full instead of a scrolling box */
+@media print {
+  body {
+    background: none;
+  }
+
+  /* Bootstrap narrows the container for a sheet-sized page; on paper it takes the whole width */
+  .container {
+    max-width: none;
+  }
+
+  .app-header,
+  .shadow-sm {
+    box-shadow: none !important;
+  }
+
+  .card-body {
+    padding: 0 !important;
+  }
+
+  /* The chart has its own print size, set when the printing starts */
+  .chart-box {
+    height: auto;
+  }
+
+  /* One column on paper: blocks split between sheets more reliably than a grid */
+  .dashboard,
+  .dashboard-main {
+    display: block;
+  }
+
+  .dashboard-main > * + * {
+    margin-top: 1.5rem;
+  }
+
+  /* The table is not cut to a scrolling box; its header repeats on every sheet */
+  .table-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .table-scroll thead th,
+  .table-scroll .time-cell {
+    position: static;
+  }
+
+  /*
+   * The table keeps to the width of the sheet, also with many series: the columns share the width,
+   * the text is smaller and long names wrap. Otherwise the browser shrinks the whole page to fit it.
+   */
+  .table-scroll table {
+    width: 100%;
+    table-layout: fixed;
+    font-size: 8pt;
+  }
+
+  .table-scroll thead th {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .table-scroll thead .time-cell {
+    width: 10em;
+  }
+
+  /* The times are buttons on the screen; on paper they take the size of the table text */
+  .table-scroll .time-cell .btn {
+    font-size: inherit;
+  }
+
+  .table-frame::before {
+    display: none;
+  }
+
+  .table-scroll tr {
+    break-inside: avoid;
+  }
+
+  /* A heading stays with what follows it, so the table's title moves to the next sheet together with the table */
+  h2 {
+    break-after: avoid;
+  }
+
+  /* The chart card stays on one sheet */
+  .dashboard-main > .card:first-child {
+    break-inside: avoid;
+  }
+}

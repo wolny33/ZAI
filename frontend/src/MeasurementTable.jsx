@@ -63,10 +63,13 @@ function MeasurementTable({ series, shapes, rows, selectedKey, onSelect }) {
             <thead>
               <tr>
                 <th scope="col" className="time-cell" aria-sort={newestFirst ? 'descending' : 'ascending'}>
-                  <button type="button" className="btn btn-link btn-sm p-0 fw-semibold text-reset text-decoration-none"
+                  <button type="button"
+                    className="btn btn-link btn-sm p-0 fw-semibold text-reset text-decoration-none d-print-none"
                     onClick={() => { setNewestFirst(!newestFirst); setPage(0) }}>
                     Time {newestFirst ? '▼' : '▲'}
                   </button>
+                  {/* Plain text on paper: a button is not repeated in the header of the next sheets */}
+                  <span className="d-none d-print-inline">Time</span>
                 </th>
                 {series.map((item) => (
                   <th key={item.id} scope="col" className="text-end">
@@ -102,14 +105,14 @@ function MeasurementTable({ series, shapes, rows, selectedKey, onSelect }) {
 
       {lastPage > 0 && (
         <nav className="table-pages" aria-label="Table pages">
-          <button type="button" className="btn btn-outline-primary btn-sm" disabled={shownPage === 0}
+          <button type="button" className="btn btn-outline-primary btn-sm d-print-none" disabled={shownPage === 0}
             onClick={() => setPage(shownPage - 1)}>
             Previous
           </button>
           <span className="small text-body-secondary" aria-live="polite">
             Rows {first + 1}–{first + visible.length} of {ordered.length}
           </span>
-          <button type="button" className="btn btn-outline-primary btn-sm" disabled={shownPage === lastPage}
+          <button type="button" className="btn btn-outline-primary btn-sm d-print-none" disabled={shownPage === lastPage}
             onClick={() => setPage(shownPage + 1)}>
             Next
           </button>

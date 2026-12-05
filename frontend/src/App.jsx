@@ -51,7 +51,7 @@ function App() {
             </Link>
           </h1>
 
-          <nav className="nav nav-pills ms-auto" aria-label="Main">
+          <nav className="nav nav-pills ms-auto d-print-none" aria-label="Main">
             <NavLink to="/" end className="nav-link">Dashboard</NavLink>
             {loggedIn && <NavLink to="/admin" className="nav-link">Admin</NavLink>}
             {loggedIn
