@@ -51,6 +51,11 @@ body {
   box-shadow: 0 1px 3px rgb(15 23 42 / 0.08);
 }
 
+/* Account forms stay narrow on wide screens */
+.account-card {
+  max-width: 32rem;
+}
+
 /* Cards of an admin section, one below the other */
 .admin-section {
   display: grid;

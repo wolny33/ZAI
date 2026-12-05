@@ -111,6 +111,9 @@ export const getSensors = () => request('GET', '/api/sensors')
 export const createSensor = (sensor) => request('POST', '/api/sensors', sensor)
 export const deleteSensor = (id) => request('DELETE', `/api/sensors/${id}`)
 
+export const changePassword = (currentPassword, newPassword) =>
+  request('PUT', '/api/auth/password', { currentPassword, newPassword })
+
 /** Gets the measurements of the given series in a time range (from and to are Date objects or null), newest first. */
 export function getMeasurements(seriesIds, from, to) {
   const query = new URLSearchParams({ series: seriesIds.join(','), sort: '-timestamp', limit: MEASUREMENT_LIMIT })

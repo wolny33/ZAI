@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router'
 import AdminPanel from './AdminPanel.jsx'
+import AccountAdmin from './AccountAdmin.jsx'
 import { isLoggedIn, logout, onSessionExpired } from './api.js'
 import Dashboard from './Dashboard.jsx'
 import Login from './Login.jsx'
@@ -70,6 +71,7 @@ function App() {
             <Route index element={<Navigate to="series" replace />} />
             <Route path="series" element={<SeriesAdmin />} />
             <Route path="sensors" element={<SensorAdmin />} />
+            <Route path="account" element={<AccountAdmin />} />
           </Route>
           {/* Any other address goes to the dashboard */}
           <Route path="*" element={<Navigate to="/" replace />} />
