@@ -49,6 +49,9 @@ body {
 .admin-tabs {
   border-bottom: 0;
   margin-bottom: 1rem;
+  /* Darker blue than Bootstrap's, so the tab names have enough contrast on the light blue background */
+  --bs-nav-link-color: #0a58ca;
+  --bs-nav-link-hover-color: #084298;
 }
 
 .admin-tabs .nav-link.active {
