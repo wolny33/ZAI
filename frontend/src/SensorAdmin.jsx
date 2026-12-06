@@ -187,7 +187,7 @@ function SensorAdmin() {
                           )}
                           {/* On the narrowest screens the last measurement moves here from its own column */}
                           <span className="d-block d-sm-none small text-body-secondary">
-                            Last measurement: {lastMeasurement(sensor)}
+                            Last measurement: <span className="text-nowrap">{lastMeasurement(sensor)}</span>
                           </span>
                         </td>
                         <td className="d-none d-lg-table-cell text-nowrap">{formatTime(sensor.createdAt)}</td>

@@ -85,6 +85,28 @@ body {
   border-radius: 0.2rem;
 }
 
+/* The heading of the folded filters: the whole bar is the button */
+.filters-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+/* On narrow screens the filters can be folded; next to the chart they are always shown */
+@media (max-width: 991.98px) {
+  .filters-body.is-folded {
+    display: none;
+  }
+}
+
 /* Main layout: filters on the left, chart and table on the right; one column on small screens */
 .dashboard {
   display: grid;
