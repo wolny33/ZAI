@@ -11,7 +11,7 @@ export const SHAPE_NAMES = {
   crossRot: 'Cross',
 }
 // Colors offered for a new series, the first one that no series uses yet
-export const COLORS = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf']
+export const COLORS = ['#1f77b4', '#d96200', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#c2409e', '#7f7f7f', '#8c8c10', '#12939f']
 
 /**
  * Gives every series a shape: its icon if it is a known shape, otherwise the next shape no other
