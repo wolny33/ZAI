@@ -4,6 +4,7 @@ import ConfirmRow from './ConfirmRow.jsx'
 import SeriesForm from './SeriesForm.jsx'
 import SeriesMarker from './SeriesMarker.jsx'
 import { assignShapes, seriesLabel } from './seriesStyle.js'
+import { flushSync } from 'react-dom'
 
 /** Series section of the admin panel: the list of the series and the form to create or change one. */
 function SeriesAdmin() {
@@ -21,6 +22,9 @@ function SeriesAdmin() {
   const [deletingId, setDeletingId] = useState(null)
   const [deleteSending, setDeleteSending] = useState(false)
   const newButtonRef = useRef(null)
+  const noticeRef = useRef(null)
+  // Delete buttons of the rows by series id, to give the focus back after a cancelled deletion
+  const deleteButtonsRef = useRef(new Map())
 
   useEffect(() => {
     let ignore = false
@@ -69,18 +73,32 @@ function SeriesAdmin() {
 
   const remove = async (item) => {
     setDeleteSending(true)
+    let message
     try {
       await deleteSeries(item.id)
-      setSeries(series.filter((other) => other.id !== item.id))
-      setNotice({ kind: 'success', text: `Series "${item.name}" deleted.` })
-      if (form?.series?.id === item.id) {
-        setForm(null)
-      }
+      message = { kind: 'success', text: `Series "${item.name}" deleted.` }
     } catch (err) {
-      setNotice({ kind: 'danger', text: err.message })
+      message = { kind: 'danger', text: err.message }
     }
-    setDeleteSending(false)
-    setDeletingId(null)
+    // The changes are shown at once, so that the focus can move from the question to the message
+    flushSync(() => {
+      if (message.kind === 'success') {
+        setSeries(series.filter((other) => other.id !== item.id))
+        if (form?.series?.id === item.id) {
+          setForm(null)
+        }
+      }
+      setNotice(message)
+      setDeleteSending(false)
+      setDeletingId(null)
+    })
+    noticeRef.current.focus()
+  }
+
+  const cancelDelete = (id) => {
+    // The row is shown again at once, so that the focus can go back to its Delete button
+    flushSync(() => setDeletingId(null))
+    deleteButtonsRef.current.get(id).focus()
   }
 
   return (
@@ -102,7 +120,8 @@ function SeriesAdmin() {
           </div>
 
           {notice && (
-            <div className={`alert alert-${notice.kind}`} role={notice.kind === 'danger' ? 'alert' : 'status'}>
+            <div ref={noticeRef} className={`alert alert-${notice.kind}`} role={notice.kind === 'danger' ? 'alert' : 'status'}
+              tabIndex={-1}>
               {notice.text}
             </div>
           )}
@@ -127,7 +146,7 @@ function SeriesAdmin() {
                   {series.map((item) => (deletingId === item.id ? (
                     <ConfirmRow key={item.id} colSpan={4}
                       question={`Delete "${item.name}" with all its measurements and sensors?`} action="Delete"
-                      sending={deleteSending} onConfirm={() => remove(item)} onCancel={() => setDeletingId(null)} />
+                      sending={deleteSending} onConfirm={() => remove(item)} onCancel={() => cancelDelete(item.id)} />
                   ) : (
                     <tr key={item.id}>
                       <td>
@@ -149,6 +168,10 @@ function SeriesAdmin() {
                             Edit
                           </button>
                           <button type="button" className="btn btn-outline-danger btn-sm" aria-label={`Delete ${item.name}`}
+                            ref={(button) => {
+                              deleteButtonsRef.current.set(item.id, button)
+                              return () => deleteButtonsRef.current.delete(item.id)
+                            }}
                             onClick={() => setDeletingId(item.id)}>
                             Delete
                           </button>

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router'
+import { useEffect, useState, useRef } from 'react'
+import { Link, Navigate, NavLink, Route, Routes, useNavigate, useLocation } from 'react-router'
 import AdminPanel from './AdminPanel.jsx'
 import AccountAdmin from './AccountAdmin.jsx'
 import { isLoggedIn, logout, onSessionExpired } from './api.js'
@@ -14,6 +14,9 @@ function App() {
   // Shown on the login page when the server has ended the session
   const [notice, setNotice] = useState(null)
   const navigate = useNavigate()
+  const location = useLocation()
+  const mainRef = useRef(null)
+  const shownPathRef = useRef(location.pathname)
 
   useEffect(() => {
     onSessionExpired(() => {

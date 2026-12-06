@@ -34,6 +34,11 @@ body {
   color: var(--bs-primary);
 }
 
+/* The page content takes the focus after moving to another page; it is not a control, so it has no focus ring */
+.app-main:focus {
+  outline: none;
+}
+
 /* The login form stays narrow on wide screens */
 .login-card {
   max-width: 24rem;

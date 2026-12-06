@@ -6,6 +6,7 @@ import ConfirmRow from './ConfirmRow.jsx'
 import SensorForm from './SensorForm.jsx'
 import SeriesMarker from './SeriesMarker.jsx'
 import { assignShapes, seriesLabel } from './seriesStyle.js'
+import { flushSync } from 'react-dom'
 
 const formatTime = (time) => format(new Date(time), 'yyyy-MM-dd HH:mm')
 const lastMeasurement = (sensor) => (sensor.lastMeasurementAt ? formatTime(sensor.lastMeasurementAt) : 'Never')
@@ -62,6 +63,9 @@ function SensorAdmin() {
   const [removingId, setRemovingId] = useState(null)
   const [removeSending, setRemoveSending] = useState(false)
   const registerButtonRef = useRef(null)
+  const noticeRef = useRef(null)
+  // Unregister buttons of the rows by sensor id, to give the focus back after a cancelled removal
+  const unregisterButtonsRef = useRef(new Map())
 
   useEffect(() => {
     let ignore = false
@@ -115,15 +119,29 @@ function SensorAdmin() {
 
   const unregister = async (sensor) => {
     setRemoveSending(true)
+    let message
     try {
       await deleteSensor(sensor.id)
-      setSensors(sensors.filter((other) => other.id !== sensor.id))
-      setNotice({ kind: 'success', text: `Sensor "${sensor.name}" unregistered. Its key no longer works.` })
+      message = { kind: 'success', text: `Sensor "${sensor.name}" unregistered. Its key no longer works.` }
     } catch (err) {
-      setNotice({ kind: 'danger', text: err.message })
+      message = { kind: 'danger', text: err.message }
     }
-    setRemoveSending(false)
-    setRemovingId(null)
+    // The changes are shown at once, so that the focus can move from the question to the message
+    flushSync(() => {
+      if (message.kind === 'success') {
+        setSensors(sensors.filter((other) => other.id !== sensor.id))
+      }
+      setNotice(message)
+      setRemoveSending(false)
+      setRemovingId(null)
+    })
+    noticeRef.current.focus()
+  }
+
+  const cancelUnregister = (id) => {
+    // The row is shown again at once, so that the focus can go back to its Unregister button
+    flushSync(() => setRemovingId(null))
+    unregisterButtonsRef.current.get(id).focus()
   }
 
   return (
@@ -173,7 +191,7 @@ function SensorAdmin() {
                       <ConfirmRow key={sensor.id} colSpan={4}
                         question={`Unregister "${sensor.name}"? Its key stops working at once. Its measurements stay.`}
                         action="Unregister" sending={removeSending} onConfirm={() => unregister(sensor)}
-                        onCancel={() => setRemovingId(null)} />
+                        onCancel={() => cancelUnregister(sensor.id)} />
                     ) : (
                       <tr key={sensor.id}>
                         <td>
@@ -194,7 +212,12 @@ function SensorAdmin() {
                         <td className="d-none d-sm-table-cell">{lastMeasurement(sensor)}</td>
                         <td className="text-end">
                           <button type="button" className="btn btn-outline-danger btn-sm"
-                            aria-label={`Unregister ${sensor.name}`} onClick={() => setRemovingId(sensor.id)}>
+                            aria-label={`Unregister ${sensor.name}`}
+                            ref={(button) => {
+                              unregisterButtonsRef.current.set(sensor.id, button)
+                              return () => unregisterButtonsRef.current.delete(sensor.id)
+                            }}
+                            onClick={() => setRemovingId(sensor.id)}>
                             Unregister
                           </button>
                         </td>
