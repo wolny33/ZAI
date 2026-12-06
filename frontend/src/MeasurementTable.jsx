@@ -5,12 +5,26 @@ import { seriesLabel } from './seriesStyle.js'
 
 const PAGE_SIZE = 100
 
+/** Scrolls the box just enough to show the row; the sticky header covers the top of the box. */
+function scrollToRow(box, row) {
+  const rowEdges = row.getBoundingClientRect()
+  const top = box.querySelector('th').getBoundingClientRect().bottom
+  const bottom = box.getBoundingClientRect().top + box.clientHeight
+  if (rowEdges.top < top) {
+    box.scrollTop -= top - rowEdges.top
+  } else if (rowEdges.bottom > bottom) {
+    box.scrollTop += rowEdges.bottom - bottom
+  }
+}
+
 /** Table of the measurements: a column per series, a row per moment; a click on a row selects it. */
 function MeasurementTable({ series, shapes, rows, selectedKey, onSelect }) {
   const [newestFirst, setNewestFirst] = useState(true)
   const [page, setPage] = useState(0)
   // The selection that the page was last matched to
   const [followedKey, setFollowedKey] = useState(selectedKey)
+  // The row that was focused last
+  const [focusedKey, setFocusedKey] = useState(null)
   const scrollRef = useRef(null)
   const selectedRowRef = useRef(null)
   const ordered = newestFirst ? rows : [...rows].reverse()
@@ -29,6 +43,8 @@ function MeasurementTable({ series, shapes, rows, selectedKey, onSelect }) {
   const shownPage = Math.min(page, lastPage)
   const first = shownPage * PAGE_SIZE
   const visible = ordered.slice(first, first + PAGE_SIZE)
+  // The table is a single Tab stop: the last focused row on the page, or else the selected one, or else the first
+  const tabKey = [focusedKey, selectedKey].find((key) => visible.some((row) => row.key === key)) ?? visible[0]?.key
 
   useEffect(() => {
     scrollRef.current.scrollTop = 0
@@ -36,21 +52,33 @@ function MeasurementTable({ series, shapes, rows, selectedKey, onSelect }) {
 
   // Shows the selected row, e.g. after a click on a point of the chart
   useEffect(() => {
-    const row = selectedRowRef.current
-    if (!row) {
-      return
-    }
-    const box = scrollRef.current
-    const rowEdges = row.getBoundingClientRect()
-    // The header covers the top of the box, so the row has to end up below it
-    const top = box.querySelector('th').getBoundingClientRect().bottom
-    const bottom = box.getBoundingClientRect().top + box.clientHeight
-    if (rowEdges.top < top) {
-      box.scrollTop -= top - rowEdges.top
-    } else if (rowEdges.bottom > bottom) {
-      box.scrollTop += rowEdges.bottom - bottom
+    if (selectedRowRef.current) {
+      scrollToRow(scrollRef.current, selectedRowRef.current)
     }
   }, [selectedKey])
+
+  // The up and down arrows move between the rows of the page; Home and End go to its first and last row
+  const moveFocus = (event) => {
+    const row = event.currentTarget.closest('tr')
+    const pageRows = row.parentElement.rows
+    const targets = {
+      ArrowUp: row.previousElementSibling,
+      ArrowDown: row.nextElementSibling,
+      Home: pageRows[0],
+      End: pageRows[pageRows.length - 1],
+    }
+    if (!(event.key in targets)) {
+      return
+    }
+    // The keys would otherwise scroll the page
+    event.preventDefault()
+    const target = targets[event.key]
+    if (target) {
+      target.querySelector('button').focus({ preventScroll: true })
+      scrollToRow(scrollRef.current, target)
+      target.scrollIntoView({ block: 'nearest' })
+    }
+  }
 
   return (
     <>
@@ -59,6 +87,7 @@ function MeasurementTable({ series, shapes, rows, selectedKey, onSelect }) {
           <table className="table table-sm table-hover align-middle mb-0">
             <caption className="visually-hidden">
               Measurements of the selected series; each column is a series, each row a moment.
+              The up and down arrow keys move between the rows.
             </caption>
             <thead>
               <tr>
@@ -88,7 +117,8 @@ function MeasurementTable({ series, shapes, rows, selectedKey, onSelect }) {
                     <td className="time-cell">
                       {/* A button, so that the row can also be selected with the keyboard */}
                       <button type="button" className="btn btn-link btn-sm p-0 text-reset text-decoration-none"
-                        aria-pressed={selected}>
+                        aria-pressed={selected} tabIndex={row.key === tabKey ? 0 : -1}
+                        onFocus={() => setFocusedKey(row.key)} onKeyDown={moveFocus}>
                         {format(new Date(row.timestamp), 'yyyy-MM-dd HH:mm:ss')}
                       </button>
                     </td>
