@@ -160,7 +160,8 @@ function SensorAdmin() {
           </div>
 
           {notice && (
-            <div className={`alert alert-${notice.kind}`} role={notice.kind === 'danger' ? 'alert' : 'status'}>
+            <div ref={noticeRef} className={`alert alert-${notice.kind}`} role={notice.kind === 'danger' ? 'alert' : 'status'}
+              tabIndex={-1}>
               {notice.text}
             </div>
           )}

@@ -26,6 +26,17 @@ function App() {
     })
   }, [navigate])
 
+  useEffect(() => {
+    if (location.pathname === shownPathRef.current) {
+      return
+    }
+    shownPathRef.current = location.pathname
+    // On a new page the focus moves to its content, unless the page has already put it there
+    if (!mainRef.current.contains(document.activeElement)) {
+      mainRef.current.focus()
+    }
+  }, [location.pathname])
+
   const handleLogin = () => {
     setLoggedIn(true)
     setNotice(null)
@@ -64,7 +75,7 @@ function App() {
         </div>
       </header>
 
-      <main className="container py-4">
+      <main ref={mainRef} className="app-main container py-4" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/login"
