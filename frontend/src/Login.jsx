@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { login } from './api.js'
 import TextField from './TextField.jsx'
+import { usePageTitle } from './usePageTitle.js'
 
 /** Login form of the administrator. */
 function Login({ notice, onLogin }) {
+  usePageTitle('Log in')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})

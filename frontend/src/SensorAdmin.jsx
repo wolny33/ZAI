@@ -7,6 +7,7 @@ import SensorForm from './SensorForm.jsx'
 import SeriesMarker from './SeriesMarker.jsx'
 import { assignShapes, seriesLabel } from './seriesStyle.js'
 import { flushSync } from 'react-dom'
+import { usePageTitle } from './usePageTitle.js'
 
 const formatTime = (time) => format(new Date(time), 'yyyy-MM-dd HH:mm')
 const lastMeasurement = (sensor) => (sensor.lastMeasurementAt ? formatTime(sensor.lastMeasurementAt) : 'Never')
@@ -51,6 +52,7 @@ function NewSensorKey({ sensorName, apiKey, onDone }) {
 
 /** Sensors section of the admin panel: the list of the sensors, registering and unregistering them. */
 function SensorAdmin() {
+  usePageTitle('Sensors')
   const [sensors, setSensors] = useState([])
   const [series, setSeries] = useState([])
   const [loaded, setLoaded] = useState(false)

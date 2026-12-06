@@ -5,9 +5,11 @@ import SeriesForm from './SeriesForm.jsx'
 import SeriesMarker from './SeriesMarker.jsx'
 import { assignShapes, seriesLabel } from './seriesStyle.js'
 import { flushSync } from 'react-dom'
+import { usePageTitle } from './usePageTitle.js'
 
 /** Series section of the admin panel: the list of the series and the form to create or change one. */
 function SeriesAdmin() {
+  usePageTitle('Series')
   const [series, setSeries] = useState([])
   const [loaded, setLoaded] = useState(false)
   const [loadError, setLoadError] = useState(null)

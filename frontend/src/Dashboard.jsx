@@ -6,11 +6,13 @@ import SeriesFilter from './SeriesFilter.jsx'
 import { assignShapes } from './seriesStyle.js'
 import { tableRows } from './tableRows.js'
 import { rangeDates } from './timeRange.js'
+import { usePageTitle } from './usePageTitle.js'
 
 // More series do not fit well side by side in the printed table
 const PRINT_SERIES_LIMIT = 8
 
 function Dashboard() {
+  usePageTitle('Dashboard')
   const [series, setSeries] = useState([])
   const [seriesLoaded, setSeriesLoaded] = useState(false)
   const [seriesError, setSeriesError] = useState(null)
