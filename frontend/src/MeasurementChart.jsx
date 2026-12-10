@@ -169,6 +169,9 @@ function MeasurementChart({ series, shapes, units, measurements, highlightedIds,
     const beforePrint = () => {
       chart.options.devicePixelRatio = 2
       chart.resize(PRINT_WIDTH, PRINT_HEIGHT)
+      // The page is printed at once, but with a selected point the chart would be drawn again only
+      // in the next animation frames, so it is drawn now
+      chart.draw()
     }
     const afterPrint = () => {
       chart.options.devicePixelRatio = undefined
