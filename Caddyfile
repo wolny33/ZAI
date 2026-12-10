@@ -1,4 +1,38 @@
 # HTTPS for the domain from DOMAIN; the certificate is obtained and renewed automatically
 {$DOMAIN} {
-	reverse_proxy backend:8080
+	# Compressed responses, e.g. the JavaScript file is about a third of its size
+	encode zstd gzip
+
+	header {
+		# Browsers use only HTTPS for this address from now on, even when typed without https://
+		Strict-Transport-Security "max-age=31536000"
+		# Files are used only as the type they are sent as
+		X-Content-Type-Options "nosniff"
+		# Other sites learn only the address of the app, not of the page
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# Scripts, styles, images and requests only from this address; other sites cannot show the app in a frame
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+	}
+
+	# The API is answered by the backend
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+
+	# Everything else is the frontend
+	root * /srv
+
+	# Built files have a hash of their content in the name, so they never change and browsers may keep them for a year
+	handle /assets/* {
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# Addresses of the app such as /admin/sensors get index.html, and the app shows the right page
+	handle {
+		# Checked again each time, so that a new version is seen at once
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
 }

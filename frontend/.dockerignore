@@ -1,0 +1,3 @@
+# The image installs the packages and builds the files itself
+node_modules/
+dist/

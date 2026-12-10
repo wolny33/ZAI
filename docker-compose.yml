@@ -33,9 +33,9 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
 
-  # HTTPS in front of the backend, started only on the server (COMPOSE_PROFILES=production)
+  # HTTPS, the frontend and /api passed to the backend; started only on the server (COMPOSE_PROFILES=production)
   caddy:
-    image: caddy:2
+    build: ./frontend
     profiles: ["production"]
     restart: unless-stopped
     environment:

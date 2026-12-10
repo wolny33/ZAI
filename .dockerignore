@@ -2,6 +2,10 @@
 **/bin/
 **/obj/
 
+# The frontend is built in its own image
+**/node_modules/
+**/dist/
+
 # Editor, Git and CI files are not needed in the image
 .vs/
 .git/
